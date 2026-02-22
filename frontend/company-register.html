@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Company Registration – InternMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="bg-particles" id="particles"></div>
+    <nav class="navbar">
+        <div class="nav-brand"><span class="nav-logo">⚡</span><span>InternMatch</span></div>
+        <a href="index.html" class="nav-back">← Home</a>
+    </nav>
+
+    <div class="auth-page">
+        <div class="auth-card" style="max-width:520px">
+            <div class="auth-icon">🏢</div>
+            <h1 class="auth-title">Company Registration</h1>
+            <p class="auth-subtitle">Register your company to start posting internships.</p>
+
+            <form id="regForm">
+                <div class="form-group">
+                    <label>Company Name *</label>
+                    <input type="text" id="name" placeholder="Acme Corp" required />
+                </div>
+                <div class="form-group">
+                    <label>Company Email *</label>
+                    <input type="email" id="email" placeholder="company@gmail.com" required />
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="password" placeholder="••••••••" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm Password *</label>
+                        <input type="password" id="repassword" placeholder="••••••••" required />
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Contact Phone *</label>
+                        <input type="tel" id="contact" placeholder="9876543210" maxlength="10" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Company Code *</label>
+                        <select id="companyCode" required>
+                            <option value="">Loading codes…</option>
+                        </select>
+                    </div>
+                </div>
+                <div
+                    style="background:rgba(79,142,247,0.08);border:1px solid rgba(79,142,247,0.2);border-radius:10px;padding:12px 16px;font-size:0.82rem;color:var(--text-muted);margin-bottom:20px;">
+                    💡 Select your company from the list. Each company code can only be registered once.
+                </div>
+                <button type="submit" class="btn btn-primary btn-full" id="regBtn">Create Company Account</button>
+            </form>
+
+            <p style="text-align:center;margin-top:20px;color:var(--text-muted);font-size:0.88rem;">
+                Already registered? <a href="company-login.html" style="color:var(--blue);">Sign in here</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Load company list
+        apiGet('/companies').then(companies => {
+            const sel = document.getElementById('companyCode');
+            sel.innerHTML = '<option value="">Select your company…</option>';
+            companies.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.companyCode;
+                opt.textContent = `${c.name} (${c.companyCode})`;
+                sel.appendChild(opt);
+            });
+        }).catch(() => {
+            document.getElementById('companyCode').innerHTML = '<option value="">Could not load – enter code manually</option>';
+        });
+    </script>
+    <script type="module">
+        import { auth, createUserWithEmailAndPassword } from './firebase-config.js';
+
+        document.getElementById('regForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const pass = document.getElementById('password').value;
+            const repass = document.getElementById('repassword').value;
+            const contact = document.getElementById('contact').value;
+            const email = document.getElementById('email').value;
+
+            if (!email.toLowerCase().endsWith('@gmail.com')) { showToast('Email must end with @gmail.com', 'error'); return; }
+            if (pass !== repass) { showToast('Passwords do not match', 'error'); return; }
+            if (!/^\d{10}$/.test(contact)) { showToast('Phone must be 10 digits', 'error'); return; }
+            if (!document.getElementById('companyCode').value) { showToast('Please select a company code', 'error'); return; }
+
+            const btn = document.getElementById('regBtn');
+            btn.innerHTML = '<span class="spinner"></span> Registering…';
+            btn.disabled = true;
+
+            // Step 1: Create Firebase account
+            try {
+                await createUserWithEmailAndPassword(auth, email, pass);
+            } catch (err) {
+                const msgs = {
+                    'auth/email-already-in-use': 'This email is already registered in Firebase.',
+                    'auth/weak-password': 'Password must be at least 6 characters.',
+                    'auth/invalid-email': 'Invalid email address.'
+                };
+                showToast(msgs[err.code] || 'Firebase error: ' + err.message, 'error');
+                btn.innerHTML = 'Create Company Account'; btn.disabled = false;
+                return;
+            }
+
+            // Step 2: Save to Java backend
+            const data = await apiPost('/company/register', {
+                name: document.getElementById('name').value,
+                email, password: pass, contact,
+                companyCode: document.getElementById('companyCode').value
+            });
+
+            if (data.success) {
+                showToast('Company registered! Please log in. 🎉', 'success');
+                setTimeout(() => location.href = 'company-login.html', 1200);
+            } else {
+                showToast(data.message || 'Registration failed', 'error');
+                btn.innerHTML = 'Create Company Account'; btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

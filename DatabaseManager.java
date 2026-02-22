@@ -246,13 +246,46 @@ public class DatabaseManager {
         return null;
     }
 
-   
+    // NEW: Get candidate by email (used after Firebase auth)
+    public static Candidate getCandidateByEmail(String email) {
+        String sql = "SELECT * FROM candidates WHERE email = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next())
+                return mapResultSetToCandidate(rs);
+        } catch (Exception e) {
+            System.out.println("Error fetching candidate by email: " + e.getMessage());
+        }
+        return null;
+    }
+
+    // NEW: Get company by email (used after Firebase auth)
+    public static Company getCompanyByEmail(String email) {
+        String sql = "SELECT * FROM companies WHERE email = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, email);
+            ResultSet rs = pstmt.executeQuery();
+            if (rs.next()) {
+                Company c = new Company();
+                c.setId(rs.getInt("id"));
+                c.setName(rs.getString("name"));
+                c.setEmail(rs.getString("email"));
+                c.setContact(rs.getString("contact"));
+                c.setCompanyCode(rs.getString("companyCode"));
+                return c;
+            }
+        } catch (Exception e) {
+            System.out.println("Error fetching company by email: " + e.getMessage());
+        }
+        return null;
+    }
 
     // MODIFIED: applyToJob now calculates and stores the score
     public static boolean applyToJob(int jobId, int candidateId) {
         Job job = getJobById(jobId);
         Candidate candidate = getCandidateById(candidateId);
-        
+
         // THIS IS THE FIX:
         // It now calls your corrected MatchEngine to get the score.
         int score = MatchEngine.calculateMatch(job, candidate);
@@ -338,7 +371,7 @@ public class DatabaseManager {
         String sqlApps = "DELETE FROM applications WHERE jobId = ?";
         String sqlJob = "DELETE FROM jobs WHERE jobId = ? AND companyId = ?";
         try (PreparedStatement pstmtApps = conn.prepareStatement(sqlApps);
-             PreparedStatement pstmtJob = conn.prepareStatement(sqlJob)) {
+                PreparedStatement pstmtJob = conn.prepareStatement(sqlJob)) {
             pstmtApps.setInt(1, jobId);
             pstmtApps.executeUpdate();
             pstmtJob.setInt(1, jobId);

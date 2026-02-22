@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Internship Matcher</title>
+  <meta name="description" content="AI-powered internship matching platform connecting talented students with top companies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="particles"></div>
+
+  <!-- Nav -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">⚡</span>
+      <span>InternMatch</span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">🚀 AI-Powered Matching</div>
+    <h1 class="hero-title">
+      Find Your Perfect<br />
+      <span class="gradient-text">Internship</span>
+    </h1>
+    <p class="hero-subtitle">
+      Our smart matching engine analyzes your skills and connects you with the best internship opportunities. Join thousands of students and top companies.
+    </p>
+
+    <!-- Role Cards -->
+    <div class="role-cards">
+      <!-- Candidate Card -->
+      <div class="role-card" id="candidateCard">
+        <div class="role-icon">🎓</div>
+        <h2 class="role-title">I'm a Student</h2>
+        <p class="role-desc">Find internships that match your skills and interests with AI-powered recommendations.</p>
+        <ul class="role-features">
+          <li>✓ AI skill-based job matching</li>
+          <li>✓ View match score for each job</li>
+          <li>✓ One-click apply</li>
+          <li>✓ Track your applications</li>
+        </ul>
+        <div class="role-actions">
+          <a href="candidate-login.html" class="btn btn-primary">Login</a>
+          <a href="candidate-register.html" class="btn btn-ghost">Register</a>
+        </div>
+      </div>
+
+      <!-- Company Card -->
+      <div class="role-card" id="companyCard">
+        <div class="role-icon">🏢</div>
+        <h2 class="role-title">I'm a Company</h2>
+        <p class="role-desc">Post internships and find the best-matched candidates ranked by our smart engine.</p>
+        <ul class="role-features">
+          <li>✓ Post unlimited internships</li>
+          <li>✓ Applicants ranked by score</li>
+          <li>✓ Manage job postings easily</li>
+          <li>✓ View detailed candidate profiles</li>
+        </ul>
+        <div class="role-actions">
+          <a href="company-login.html" class="btn btn-primary">Login</a>
+          <a href="company-register.html" class="btn btn-ghost">Register</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-section">
+    <div class="stat-item">
+      <div class="stat-number">10+</div>
+      <div class="stat-label">Partner Companies</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number">AI</div>
+      <div class="stat-label">Skill Matching</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">Free to Use</div>
+    </div>
+  </section>
+
+  <script>
+    // Generate background particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.top = Math.random() * 100 + 'vh';
+      p.style.animationDelay = Math.random() * 8 + 's';
+      p.style.animationDuration = (6 + Math.random() * 8) + 's';
+      p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+      container.appendChild(p);
+    }
+
+    // Card hover tilt effect
+    document.querySelectorAll('.role-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 12;
+        const y = ((e.clientY - rect.top) / rect.height - 0.5) * 12;
+        card.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg) translateY(-8px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>

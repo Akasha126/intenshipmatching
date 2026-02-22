@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Dashboard – InternMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="bg-particles" id="particles"></div>
+
+    <nav class="navbar">
+        <div class="nav-brand"><span class="nav-logo">⚡</span><span>InternMatch</span></div>
+        <div style="display:flex;align-items:center;gap:16px;">
+            <span id="navName" style="color:var(--text-muted);font-size:0.9rem;"></span>
+            <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <div>
+                <div class="welcome-text">👋 Welcome, <span id="welcomeName">…</span></div>
+                <div class="welcome-email" id="welcomeEmail"></div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-recommend" onclick="switchTab('recommend')">⚡ Recommended
+                Jobs</button>
+            <button class="tab-btn" id="tab-all" onclick="switchTab('all')">📋 All Jobs</button>
+            <button class="tab-btn" id="tab-applied" onclick="switchTab('applied')">📁 My Applications</button>
+            <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 Edit Profile</button>
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="tab-content active" id="content-recommend">
+            <div class="section-header">
+                <div class="section-title">🔥 AI-Matched Internships</div>
+                <button class="btn btn-ghost btn-sm" onclick="loadRecommendations()">↻ Refresh</button>
+            </div>
+            <div id="recommendList">
+                <div class="loading-center">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Jobs -->
+        <div class="tab-content" id="content-all">
+            <div class="section-header">
+                <div class="section-title">📋 All Available Internships</div>
+                <button class="btn btn-ghost btn-sm" onclick="loadAllJobs()">↻ Refresh</button>
+            </div>
+            <div id="allJobsList">
+                <div class="loading-center">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Applications -->
+        <div class="tab-content" id="content-applied">
+            <div class="section-header">
+                <div class="section-title">📁 My Applications</div>
+                <button class="btn btn-ghost btn-sm" onclick="loadApplications()">↻ Refresh</button>
+            </div>
+            <div id="appliedList">
+                <div class="loading-center">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Profile -->
+        <div class="tab-content" id="content-profile">
+            <div class="section-title" style="margin-bottom:24px">👤 Edit Your Profile</div>
+            <div class="profile-card">
+                <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:24px">📌 Email and Aadhar cannot be
+                    changed.</p>
+                <div class="form-grid">
+                    <div class="form-group"><label>Full Name</label><input type="text" id="p-name" /></div>
+                    <div class="form-group"><label>Phone</label><input type="tel" id="p-phone" maxlength="10" /></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>School</label><input type="text" id="p-school" /></div>
+                    <div class="form-group"><label>College</label><input type="text" id="p-college" /></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>CGPA</label><input type="number" id="p-cgpa" min="0" max="10"
+                            step="0.1" /></div>
+                    <div class="form-group"><label>Pass Out Year</label><input type="number" id="p-passOutYear" /></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Education</label><input type="text" id="p-education" /></div>
+                    <div class="form-group"><label>Language</label><input type="text" id="p-language" /></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Interested Area</label><input type="text" id="p-interestedArea" />
+                    </div>
+                    <div class="form-group"><label>Specialization</label><input type="text" id="p-specialization" />
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Position</label><input type="text" id="p-position" /></div>
+                    <div class="form-group"><label>Location Type</label>
+                        <select id="p-locationType">
+                            <option value="Urban">Urban</option>
+                            <option value="Rural">Rural (+10 bonus)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>Hobbies</label><input type="text" id="p-hobbies" /></div>
+                <div class="form-group"><label>Description (max 100)</label><textarea id="p-description"
+                        maxlength="100"></textarea></div>
+                <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script type="module">
+        import { auth, signOut } from './firebase-config.js';
+        window.logout = async function () {
+            try {
+                await signOut(auth);
+                clearSession();
+                location.href = 'index.html';
+            } catch (err) {
+                console.error('Firebase signout error:', err);
+                clearSession();
+                location.href = 'index.html';
+            }
+        };
+    </script>
+    <script>
+        const candidate = getSession('candidate');
+        if (!candidate) { location.href = 'candidate-login.html'; }
+
+        document.getElementById('welcomeName').textContent = candidate.name;
+        document.getElementById('welcomeEmail').textContent = candidate.email;
+        document.getElementById('navName').textContent = candidate.name;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.getElementById('content-' + tab).classList.add('active');
+            if (tab === 'recommend') loadRecommendations();
+            if (tab === 'all') loadAllJobs();
+            if (tab === 'applied') loadApplications();
+            if (tab === 'profile') loadProfile();
+        }
+
+        function jobCardHtml(job, score, applied) {
+            const scoreHtml = score != null ? scoreBadge(score) : '';
+            return `
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px">
+            <div class="card-title">${job.title}</div>
+            ${scoreHtml}
+          </div>
+          <div class="card-meta">
+            <span>🗂 ${job.area || '—'}</span>
+            <span>💰 ₹${job.stipend?.toLocaleString()}/mo</span>
+            <span>⏱ ${job.timePeriod || '—'}</span>
+          </div>
+          <div style="margin-bottom:14px">${tagsHtml(job.requiredSkills)}</div>
+          <div class="card-footer">
+            ${applied
+                    ? `<span style="color:var(--green);font-size:0.85rem;font-weight:600">✅ Applied</span>`
+                    : `<button class="btn btn-primary btn-sm" onclick="applyJob(${job.jobId}, this)">Apply Now</button>`
+                }
+          </div>
+        </div>`;
+        }
+
+        async function loadRecommendations() {
+            const el = document.getElementById('recommendList');
+            el.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+            const results = await apiGet('/jobs/recommend?candidateId=' + candidate.id);
+            if (!results.length) {
+                el.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><h3>No matches yet</h3><p>Complete your profile with more skills to get recommendations.</p></div>';
+                return;
+            }
+            el.innerHTML = `<div class="cards-grid">${results.map(r => jobCardHtml(r.job, r.score, false)).join('')}</div>`;
+        }
+
+        async function loadAllJobs() {
+            const el = document.getElementById('allJobsList');
+            el.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+            const [jobs, applied] = await Promise.all([
+                apiGet('/jobs'),
+                apiGet('/jobs/myapplications?candidateId=' + candidate.id)
+            ]);
+            const appliedIds = new Set(applied.map(j => j.jobId));
+            if (!jobs.length) {
+                el.innerHTML = '<div class="empty-state"><div class="icon">📋</div><h3>No jobs posted yet</h3></div>';
+                return;
+            }
+            el.innerHTML = `<div class="cards-grid">${jobs.map(j => jobCardHtml(j, null, appliedIds.has(j.jobId))).join('')}</div>`;
+        }
+
+        async function loadApplications() {
+            const el = document.getElementById('appliedList');
+            el.innerHTML = '<div class="loading-center"><div class="spinner"></div></div>';
+            const jobs = await apiGet('/jobs/myapplications?candidateId=' + candidate.id);
+            if (!jobs.length) {
+                el.innerHTML = '<div class="empty-state"><div class="icon">📁</div><h3>No applications yet</h3><p>Browse jobs and apply!</p></div>';
+                return;
+            }
+            el.innerHTML = `<div class="cards-grid">${jobs.map(j => jobCardHtml(j, null, true)).join('')}</div>`;
+        }
+
+        async function applyJob(jobId, btn) {
+            btn.innerHTML = '<span class="spinner"></span>';
+            btn.disabled = true;
+            const res = await apiPost('/jobs/apply', { jobId, candidateId: candidate.id });
+            if (res.success) {
+                showToast('Applied successfully! 🎉', 'success');
+                btn.closest('.card').querySelector('.card-footer').innerHTML =
+                    `<span style="color:var(--green);font-size:0.85rem;font-weight:600">✅ Applied</span>`;
+            } else {
+                showToast(res.message || 'Could not apply', 'error');
+                btn.innerHTML = 'Apply Now'; btn.disabled = false;
+            }
+        }
+
+        function loadProfile() {
+            const f = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+            f('p-name', candidate.name);
+            f('p-phone', candidate.phone);
+            f('p-school', candidate.school);
+            f('p-college', candidate.college);
+            f('p-cgpa', candidate.cgpa);
+            f('p-passOutYear', candidate.passOutYear);
+            f('p-education', candidate.education);
+            f('p-language', candidate.language);
+            f('p-interestedArea', candidate.interestedArea);
+            f('p-specialization', candidate.specialization);
+            f('p-position', candidate.position);
+            f('p-locationType', candidate.locationType);
+            f('p-hobbies', candidate.hobbies);
+            f('p-description', candidate.description);
+        }
+
+        async function saveProfile() {
+            const cgpa = parseFloat(document.getElementById('p-cgpa').value);
+            const phone = document.getElementById('p-phone').value;
+            if (!/^\d{10}$/.test(phone)) { showToast('Phone must be 10 digits', 'error'); return; }
+            if (cgpa < 0 || cgpa > 10) { showToast('CGPA must be 0–10', 'error'); return; }
+
+            const updated = {
+                id: candidate.id,
+                name: document.getElementById('p-name').value,
+                phone,
+                school: document.getElementById('p-school').value,
+                college: document.getElementById('p-college').value,
+                cgpa,
+                passOutYear: parseInt(document.getElementById('p-passOutYear').value),
+                education: document.getElementById('p-education').value,
+                language: document.getElementById('p-language').value,
+                interestedArea: document.getElementById('p-interestedArea').value,
+                specialization: document.getElementById('p-specialization').value,
+                position: document.getElementById('p-position').value,
+                locationType: document.getElementById('p-locationType').value,
+                hobbies: document.getElementById('p-hobbies').value,
+                description: document.getElementById('p-description').value
+            };
+            const res = await apiPut('/candidate/update', updated);
+            if (res.success) {
+                Object.assign(candidate, updated);
+                saveSession('candidate', candidate);
+                showToast('Profile updated! ✅', 'success');
+            } else {
+                showToast('Update failed', 'error');
+            }
+        }
+
+        function logout() {
+            clearSession();
+            location.href = 'index.html';
+        }
+
+        // Load initial tab
+        loadRecommendations();
+    </script>
+</body>
+
+</html>
